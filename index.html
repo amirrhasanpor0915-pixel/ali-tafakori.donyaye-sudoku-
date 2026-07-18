@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>دنیای سودوکو - نسخه ویژه کلاس اول</title>
+    <link rel="icon" href="assets/img/download.jfif">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+      href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;700;800&family=Press+Start+2P&display=swap"
+      rel="stylesheet">
+    <style>
+:root{
+  --grass:#63b83a;
+  --grass-dark:#3e7a1f;
+  --grass-light:#8fd45c;
+  --dirt:#8b5a2b;
+  --dirt-dark:#5c3a1a;
+  --sky-top:#7ec9f0;
+  --sky-bot:#cdeeff;
+  --sun:#ffd93d;
+  --red:#e4572e;
+  --red-dark:#a83a1c;
+  --wood:#c68642;
+  --wood-dark:#8b5a2b;
+  --night:#20321f;
+  --paper:#fffaf0;
+  --ink:#2b2013;
+  --blue:#3a86ff;
+  --purple:#8854d0;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;height:100%;font-family:'Vazirmatn',sans-serif;color:var(--ink);overflow:hidden;}
+body{
+  background:linear-gradient(var(--sky-top),var(--sky-bot) 60%);
+  position:relative;
+  width:100vw;height:100vh;
+  user-select:none;
+}
+.pixel{font-family:'Press Start 2P',monospace;}
+
+/* ---------- ground / minecraft strip ---------- */
+.ground{
+  position:fixed; left:0; right:0; bottom:0; height:14vh; min-height:70px;
+  background:
+    repeating-linear-gradient(90deg, var(--dirt) 0 40px, var(--dirt-dark) 40px 42px) bottom/100% 60% no-repeat,
+    repeating-linear-gradient(90deg, var(--grass) 0 40px, var(--grass-dark) 40px 42px) top/100% 45% no-repeat;
+  border-top:4px solid var(--grass-dark);
+  z-index:0;
+}
+.cloud{position:fixed; background:#fff; opacity:.9; border-radius:6px; box-shadow:0 0 0 6px #fff inset; z-index:0;}
+.cloud::before,.cloud::after{content:"";position:absolute;background:#fff;border-radius:6px;}
+.c1{width:80px;height:24px; top:8%; left:8%;}
+.c1::before{width:40px;height:34px;top:-16px;left:10px;}
+.c2{width:60px;height:18px; top:15%; left:70%;}
+.c2::before{width:30px;height:26px;top:-12px;left:8px;}
+.c3{width:100px;height:26px; top:6%; left:45%;}
+.c3::before{width:46px;height:36px;top:-18px;left:20px;}
+
+/* ---------- screens ---------- */
+.screen{
+  position:relative; z-index:2; width:100%; height:100%;
+  display:none; flex-direction:column; align-items:center; justify-content:center;
+  padding:16px; text-align:center; gap:14px;
+}
+.screen.active{display:flex;}
+
+/* ---------- blocky button ---------- */
+.blockbtn{
+  font-family:'Vazirmatn',sans-serif; font-weight:800; font-size:1.05rem;
+  color:#fff; cursor:pointer; border:none; border-radius:6px;
+  padding:14px 28px;
+  background:var(--grass);
+  box-shadow: inset 0 -6px 0 var(--grass-dark), inset 0 4px 0 var(--grass-light), 0 6px 0 #2c5c14, 0 8px 10px rgba(0,0,0,.35);
+  transition:transform .06s ease;
+}
+.blockbtn:active{transform:translateY(4px); box-shadow: inset 0 -3px 0 var(--grass-dark), inset 0 2px 0 var(--grass-light), 0 2px 0 #2c5c14;}
+.blockbtn.red{background:var(--red); box-shadow: inset 0 -6px 0 var(--red-dark), inset 0 4px 0 #ff8a63, 0 6px 0 #7a2712, 0 8px 10px rgba(0,0,0,.35);}
+.blockbtn.red:active{box-shadow: inset 0 -3px 0 var(--red-dark), inset 0 2px 0 #ff8a63, 0 2px 0 #7a2712;}
+.blockbtn.blue{background:var(--blue); box-shadow: inset 0 -6px 0 #1b5fcc, inset 0 4px 0 #8bb8ff, 0 6px 0 #123f8a, 0 8px 10px rgba(0,0,0,.35);}
+.blockbtn.blue:active{box-shadow: inset 0 -3px 0 #1b5fcc, inset 0 2px 0 #8bb8ff, 0 2px 0 #123f8a;}
+.blockbtn:disabled{opacity:.5; cursor:default;}
+.iconbtn{
+  width:46px;height:46px; border-radius:8px; border:none; cursor:pointer;
+  background:var(--wood); color:#fff; font-size:1.2rem;
+  box-shadow: inset 0 -4px 0 var(--wood-dark), 0 4px 0 #5c3a1a, 0 5px 8px rgba(0,0,0,.3);
+  display:flex; align-items:center; justify-content:center;
+}
+.iconbtn:active{transform:translateY(3px); box-shadow: inset 0 -2px 0 var(--wood-dark);}
+
+/* top bar */
+.topbar{position:fixed; top:10px; left:0; right:0; display:flex; justify-content:space-between; padding:0 12px; z-index:5;}
+.topbar .group{display:flex; gap:8px;}
+
+/* ---------- panel (wood sign) ---------- */
+.panel{
+  background:var(--wood); border-radius:10px; padding:22px 26px;
+  box-shadow: inset 0 0 0 4px var(--wood-dark), 0 10px 0 rgba(0,0,0,.25), 0 12px 18px rgba(0,0,0,.3);
+  max-width:520px; width:100%;
+}
+.panel.light{background:var(--paper); box-shadow: inset 0 0 0 4px #e2d5b8, 0 10px 0 rgba(0,0,0,.15), 0 12px 18px rgba(0,0,0,.25);}
+
+.logo{font-size:1.6rem; font-weight:800; color:#fff; text-shadow:2px 2px 0 var(--grass-dark),4px 4px 0 rgba(0,0,0,.2);}
+.logo small{display:block; font-size:.8rem; font-weight:600; margin-top:6px; opacity:.9;}
+
+.nameinput{
+  font-family:'Vazirmatn',sans-serif; font-size:1.1rem; font-weight:700; text-align:center;
+  padding:12px 16px; width:100%; border-radius:8px; border:3px solid var(--wood-dark);
+  outline:none; margin:12px 0; background:#fffdf5;
+}
+.nameinput:focus{border-color:var(--blue);}
+
+.welcome{color:#fff; font-size:1.15rem; font-weight:700; text-shadow:1px 1px 0 rgba(0,0,0,.3);}
+.small{font-size:.8rem; opacity:.85; color:#fff;}
+.bestscore{color:#fff; font-size:.85rem; margin-top:6px;}
+
+/* ---------- HUD ---------- */
+.hud{
+  position:fixed; top:66px; left:0; right:0; display:flex; justify-content:center; gap:10px; z-index:4; flex-wrap:wrap; padding:0 10px;
+}
+.chip{
+  background:rgba(255,255,255,.92); border-radius:20px; padding:6px 14px; font-weight:800; font-size:.85rem;
+  box-shadow:0 3px 0 rgba(0,0,0,.15); display:flex; align-items:center; gap:6px;
+}
+.progresswrap{position:fixed; top:20px; left:50%; transform:translateX(-50%); width:min(340px,60vw); z-index:5;}
+.progressbar{height:16px; background:rgba(255,255,255,.5); border-radius:10px; overflow:hidden; box-shadow:0 2px 0 rgba(0,0,0,.15) inset;}
+.progressfill{height:100%; background:linear-gradient(90deg,var(--sun),var(--red)); width:0%; transition:width .4s ease; border-radius:10px;}
+.progresslabel{font-size:.7rem; font-weight:700; color:#20321f; text-align:center; margin-top:2px;}
+
+/* ---------- sudoku grid ---------- */
+.stage-title{color:var(--ink); background:#fff; padding:6px 18px; border-radius:20px; font-weight:800; box-shadow:0 3px 0 rgba(0,0,0,.15); font-size:1rem;}
+.grid{
+  display:grid; grid-template-columns:repeat(3,1fr); gap:8px;
+  background:var(--wood-dark); padding:10px; border-radius:12px;
+  box-shadow:0 10px 0 rgba(0,0,0,.25), 0 12px 16px rgba(0,0,0,.3);
+  width:min(300px, 78vw); aspect-ratio:1;
+}
+.cell{
+  background:#fdf6e3; border-radius:8px; display:flex; align-items:center; justify-content:center;
+  font-size:clamp(1.6rem,7vw,2.4rem); cursor:default;
+  box-shadow: inset 0 -5px 0 rgba(0,0,0,.12), inset 0 3px 0 rgba(255,255,255,.6);
+  position:relative;
+}
+.cell.blank{cursor:pointer; background:#eae0c2; box-shadow: inset 0 0 0 3px var(--wood-dark), inset 0 -4px 0 rgba(0,0,0,.15);}
+.cell.blank:hover{background:#f3e9c9;}
+.cell.selected{outline:4px solid var(--blue); outline-offset:-4px;}
+.cell.correct{animation:pop .5s ease;}
+.cell.wrong{animation:shake .4s ease;}
+@keyframes pop{0%{transform:scale(1);}40%{transform:scale(1.25);}100%{transform:scale(1);}}
+@keyframes shake{0%,100%{transform:translateX(0);}20%{transform:translateX(-8px);}40%{transform:translateX(8px);}60%{transform:translateX(-6px);}80%{transform:translateX(6px);}}
+.glow{box-shadow:0 0 0 3px #fff, 0 0 18px 6px #ffe98a !important;}
+
+.palette{display:flex; gap:14px; margin-top:6px;}
+.symbolbtn{
+  width:64px; height:64px; border-radius:10px; border:none; cursor:pointer;
+  font-size:2rem; background:#fff; display:flex; align-items:center; justify-content:center;
+  box-shadow: inset 0 -5px 0 rgba(0,0,0,.15), 0 5px 0 rgba(0,0,0,.2), 0 6px 10px rgba(0,0,0,.25);
+}
+.symbolbtn.active{outline:4px solid var(--sun); outline-offset:2px;}
+.symbolbtn:active{transform:translateY(3px);}
+
+.hint{color:#20321f; background:rgba(255,255,255,.85); padding:8px 16px; border-radius:10px; font-size:.85rem; font-weight:700; max-width:340px;}
+
+/* ---------- end screen ---------- */
+.trophy{font-size:4rem;}
+.scoretable{display:flex; flex-direction:column; gap:8px; width:100%; margin:10px 0;}
+.scorerow{display:flex; justify-content:space-between; background:#fff8e6; border-radius:8px; padding:10px 16px; font-weight:700; box-shadow:0 2px 0 rgba(0,0,0,.1);}
+.rankbadge{font-size:1.3rem; font-weight:800; padding:10px; border-radius:10px; background:var(--sun); box-shadow:0 4px 0 #c9a300;}
+.stars{font-size:1.6rem; letter-spacing:4px;}
+
+/* ---------- modal ---------- */
+.modal-bg{position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; align-items:center; justify-content:center; z-index:20; padding:16px;}
+.modal-bg.active{display:flex;}
+.modal{background:var(--paper); border-radius:14px; padding:22px; max-width:420px; width:100%; box-shadow:0 14px 0 rgba(0,0,0,.25); position:relative;}
+.modal h3{margin-top:0;}
+.modal .closebtn{position:absolute; top:10px; left:10px; background:var(--red); color:#fff; border:none; width:34px; height:34px; border-radius:8px; font-weight:800; cursor:pointer; box-shadow:0 3px 0 var(--red-dark);}
+.modal p{font-size:.9rem; line-height:1.9;}
+.example{display:flex; justify-content:center; gap:6px; margin:12px 0;}
+.example .mc{width:44px;height:44px; background:#fdf6e3; border-radius:6px; display:flex; align-items:center; justify-content:center; font-size:1.5rem; box-shadow:0 2px 0 rgba(0,0,0,.15);}
+
+@media print{
+  body *{visibility:hidden;}
+  #endScreen, #endScreen *{visibility:visible;}
+  #endScreen{position:absolute; top:0; left:0; width:100%; background:#fff;}
+}
+@media (max-width:420px){
+  .panel{padding:16px 14px;}
+  .logo{font-size:1.25rem;}
+}
+</style>
+  </head>
+  <body>
+
+    <div class="cloud c1"></div>
+    <div class="cloud c2"></div>
+    <div class="cloud c3"></div>
+    <div class="ground"></div>
+
+    <!-- top bar controls -->
+    <div class="topbar">
+      <div class="group">
+        <button class="iconbtn" id="muteBtn" title="صدا">🔊</button>
+        <button class="iconbtn" id="helpBtn" title="راهنما">❓</button>
+      </div>
+      <div class="group">
+        <button class="iconbtn" id="fsBtn" title="تمام صفحه">⛶</button>
+      </div>
+    </div>
+
+    <div class="progresswrap" id="progressWrap" style="display:none;">
+      <div class="progressbar"><div class="progressfill"
+          id="progressFill"></div></div>
+      <div class="progresslabel" id="progressLabel">۰٪ پیشرفت</div>
+    </div>
+
+    <div class="hud" id="hud" style="display:none;">
+      <div class="chip">⭐ <span id="scoreChip">0</span></div>
+      <div class="chip">⏰ <span id="timeChip">۰۰:۰۰</span></div>
+      <div class="chip">❤️ <span id="mistakeChip">0</span></div>
+    </div>
+
+    <!-- START SCREEN -->
+    <div class="screen active" id="startScreen">
+      <div class="panel">
+        <div class="logo">🎮 دنیای سودوکو<small>نسخه ویژه کلاس اول &middot;
+            طراح: علی تفکری</small></div>
+        <input class="nameinput" id="nameInput"
+          placeholder="اسمت رو اینجا بنویس..." maxlength="20">
+        <div id="bestScoreLine" class="bestscore" style="display:none;"></div>
+        <button class="blockbtn" id="startBtn" style="margin-top:10px;">🚀 شروع
+          ماجراجویی</button>
+      </div>
+    </div>
+
+    <!-- GREETING SCREEN -->
+    <div class="screen" id="greetScreen">
+      <div class="panel">
+        <div class="welcome" id="greetText">🌟 سلام!</div>
+        <div class="small">آماده‌ای وارد دنیای سودوکو بشی؟</div>
+        <button class="blockbtn" id="greetBtn" style="margin-top:14px;">بزن
+          بریم! 🧱</button>
+      </div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div class="screen" id="gameScreen">
+      <div class="stage-title" id="stageTitle">🌈 سودوکوی رنگ‌ها</div>
+      <div class="grid" id="grid"></div>
+      <div class="palette" id="palette"></div>
+      <div class="hint" id="hint">یک نماد از پایین انتخاب کن، بعد روی خانه خالی
+        بزن</div>
+    </div>
+
+    <!-- END SCREEN -->
+    <div class="screen" id="endScreen">
+      <div class="panel light">
+        <div class="trophy">🏆</div>
+        <div class="welcome" id="endTitle"
+          style="color:var(--ink);">آفرین!</div>
+        <div class="scoretable">
+          <div class="scorerow"><span>⭐ امتیاز نهایی</span><span
+              id="finalScore">0</span></div>
+          <div class="scorerow"><span>⏰ زمان</span><span
+              id="finalTime">۰۰:۰۰</span></div>
+          <div class="scorerow"><span>❤️ تعداد اشتباه</span><span
+              id="finalMistakes">0</span></div>
+        </div>
+        <div class="stars" id="finalStars">⭐⭐⭐</div>
+        <div class="rankbadge" id="rankBadge">🥉 برنز</div>
+        <div
+          style="display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; justify-content:center;">
+          <button class="blockbtn blue" id="printBtn">🖨️ چاپ / ذخیره
+            نتیجه</button>
+          <button class="blockbtn red" id="restartBtn">🔁 بازی دوباره</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HELP MODAL -->
+    <div class="modal-bg" id="helpModal">
+      <div class="modal">
+        <button class="closebtn" id="closeHelp">✕</button>
+        <h3>📖 راهنمای بازی</h3>
+        <p>هر خانه‌ی خالی توی جدول رو باید با یک نماد پر کنی، طوری که در هر ردیف
+          و هر ستون، هر نماد فقط یک بار تکرار بشه.</p>
+        <div class="example">
+          <div class="mc">🔴</div><div class="mc">🔵</div><div class="mc"
+            style="outline:3px dashed #999;">؟</div>
+        </div>
+        <p>۱. اول یک نماد از پایین صفحه انتخاب کن.<br>۲. بعد روی خانه‌ی خالی بزن
+          تا آن نماد جایگزین بشه.<br>۳. اگر درست باشه، خانه می‌درخشد و امتیاز
+          می‌گیری!</p>
+      </div>
+    </div>
+
+    <audio id="bgMusic" loop></audio>
+
+    <script>
+/* ============ persian digit helper ============ */
+function fa(n){ return String(n).replace(/[0-9]/g, d=>"۰۱۲۳۴۵۶۷۸۹"[d]); }
+
+/* ============ audio (Web Audio API, no external files) ============ */
+let actx;
+function ensureAudio(){ if(!actx){ actx = new (window.AudioContext||window.webkitAudioContext)(); } }
+let muted = false;
+function beep(freqs, dur=0.12, type='sine', gain=0.18){
+  if(muted) return;
+  ensureAudio();
+  let t = actx.currentTime;
+  freqs.forEach((f,i)=>{
+    const o = actx.createOscillator(); const g = actx.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.value = gain;
+    g.gain.exponentialRampToValueAtTime(0.001, t + i*dur + dur);
+    o.connect(g); g.connect(actx.destination);
+    o.start(t + i*dur); o.stop(t + i*dur + dur + 0.02);
+  });
+}
+function playSuccess(){ beep([523.25,659.25,783.99], 0.1, 'triangle', 0.2); }
+function playError(){ beep([180,140], 0.14, 'sawtooth', 0.15); }
+function playWin(){ beep([523,659,784,1046], 0.13, 'triangle', 0.22); }
+
+let bgInterval=null;
+function startBgMusic(){
+  if(muted) return;
+  ensureAudio();
+  const notes=[392,440,523,440,392,349,392,523];
+  let i=0;
+  stopBgMusic();
+  bgInterval=setInterval(()=>{
+    if(muted) return;
+    beep([notes[i%notes.length]],0.35,'sine',0.05);
+    i++;
+  },420);
+}
+function stopBgMusic(){ if(bgInterval){ clearInterval(bgInterval); bgInterval=null; } }
+
+document.getElementById('muteBtn').onclick = ()=>{
+  muted = !muted;
+  document.getElementById('muteBtn').textContent = muted ? '🔇' : '🔊';
+  if(muted) stopBgMusic(); else startBgMusic();
+};
+
+/* ============ fullscreen ============ */
+document.getElementById('fsBtn').onclick = ()=>{
+  if(!document.fullscreenElement){ document.documentElement.requestFullscreen().catch(()=>{}); }
+  else{ document.exitFullscreen(); }
+};
+
+/* ============ help modal ============ */
+document.getElementById('helpBtn').onclick = ()=> document.getElementById('helpModal').classList.add('active');
+document.getElementById('closeHelp').onclick = ()=> document.getElementById('helpModal').classList.remove('active');
+
+/* ============ screens ============ */
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+/* ============ game state ============ */
+let playerName = '';
+let score = 0;
+let mistakes = 0;
+let startTime = null;
+let timerInterval = null;
+let puzzleIndex = 0; // 0..5 across all stages
+let stagePuzzleStars = [];
+
+const STAGES = [
+  { title:'🌈 سودوکوی رنگ‌ها', symbols:['🔴','🔵','🟡'] },
+  { title:'🐾 سودوکوی حیوانات', symbols:['🐶','🐱','🐰'] },
+  { title:'🌊 سودوکوی موجودات دریایی', symbols:['🐠','🦀','🐙'] }
+];
+const BLANKS_PER_PUZZLE = [1,2]; // two puzzles per stage
+
+const LATIN_SQUARES = [
+  [[0,1,2],[1,2,0],[2,0,1]],
+  [[0,2,1],[1,0,2],[2,1,0]],
+  [[1,0,2],[2,1,0],[0,2,1]],
+  [[1,2,0],[0,1,2],[2,0,1]],
+  [[2,0,1],[0,1,2],[1,2,0]],
+  [[2,1,0],[1,0,2],[0,2,1]]
+];
+
+let currentPuzzle = null; // {solution, given, blanks:[[r,c],...], filled:{}}
+let selectedSymbolIdx = null;
+let currentStageIdx = 0, currentPuzzleInStage = 0;
+const TOTAL_PUZZLES = STAGES.length * BLANKS_PER_PUZZLE.length;
+
+function totalScorePossible(){
+  return BLANKS_PER_PUZZLE.reduce((a,b)=>a+b,0) * STAGES.length * 10;
+}
+
+function pad(n){ return n<10 ? '0'+n : ''+n; }
+function updateTimer(){
+  const elapsed = Math.floor((Date.now()-startTime)/1000);
+  const m = Math.floor(elapsed/60), s = elapsed%60;
+  document.getElementById('timeChip').textContent = fa(pad(m)+':'+pad(s));
+  return elapsed;
+}
+
+function updateHud(){
+  document.getElementById('scoreChip').textContent = fa(score);
+  document.getElementById('mistakeChip').textContent = fa(mistakes);
+}
+
+function updateProgress(){
+  const pct = Math.round((puzzleIndex/TOTAL_PUZZLES)*100);
+  document.getElementById('progressFill').style.width = pct+'%';
+  document.getElementById('progressLabel').textContent = fa(pct)+'٪ پیشرفت';
+}
+
+/* ============ puzzle generation ============ */
+function genPuzzle(stageIdx, blanksCount){
+  const square = LATIN_SQUARES[Math.floor(Math.random()*LATIN_SQUARES.length)];
+  const cells = [];
+  for(let r=0;r<3;r++) for(let c=0;c<3;c++) cells.push([r,c]);
+  // shuffle
+  for(let i=cells.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [cells[i],cells[j]]=[cells[j],cells[i]]; }
+  const blanks = cells.slice(0, blanksCount);
+  return { solution: square, blanks, filled:{} };
+}
+
+function renderPuzzle(){
+  const stage = STAGES[currentStageIdx];
+  document.getElementById('stageTitle').textContent = stage.title;
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+  const isBlank = (r,c)=> currentPuzzle.blanks.some(([br,bc])=>br===r&&bc===c);
+
+  for(let r=0;r<3;r++){
+    for(let c=0;c<3;c++){
+      const div = document.createElement('div');
+      div.className = 'cell';
+      div.dataset.r = r; div.dataset.c = c;
+      if(isBlank(r,c)){
+        div.classList.add('blank');
+        div.textContent = '❓';
+        div.onclick = ()=> handleCellClick(r,c,div);
+      } else {
+        const symIdx = currentPuzzle.solution[r][c];
+        div.textContent = stage.symbols[symIdx];
+      }
+      grid.appendChild(div);
+    }
+  }
+
+  const palette = document.getElementById('palette');
+  palette.innerHTML = '';
+  selectedSymbolIdx = null;
+  stage.symbols.forEach((sym,idx)=>{
+    const btn = document.createElement('button');
+    btn.className = 'symbolbtn';
+    btn.textContent = sym;
+    btn.onclick = ()=>{
+      document.querySelectorAll('.symbolbtn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      selectedSymbolIdx = idx;
+    };
+    palette.appendChild(btn);
+  });
+
+  document.getElementById('hint').textContent = 'یک نماد از پایین انتخاب کن، بعد روی خانه خالی بزن';
+}
+
+function handleCellClick(r,c,el){
+  if(selectedSymbolIdx===null){
+    document.getElementById('hint').textContent = 'اول یک نماد از پایین انتخاب کن!';
+    return;
+  }
+  if(currentPuzzle.filled[r+'_'+c] !== undefined) return; // already solved cell
+
+  const correct = currentPuzzle.solution[r][c];
+  if(selectedSymbolIdx === correct){
+    currentPuzzle.filled[r+'_'+c] = selectedSymbolIdx;
+    el.textContent = STAGES[currentStageIdx].symbols[selectedSymbolIdx];
+    el.classList.remove('blank');
+    el.classList.add('correct','glow');
+    score += 10;
+    playSuccess();
+    updateHud();
+    checkPuzzleComplete();
+  } else {
+    mistakes += 1;
+    score = Math.max(0, score-2);
+    el.classList.add('wrong');
+    playError();
+    updateHud();
+    setTimeout(()=> el.classList.remove('wrong'), 400);
+  }
+}
+
+function checkPuzzleComplete(){
+  const doneCount = Object.keys(currentPuzzle.filled).length;
+  if(doneCount === currentPuzzle.blanks.length){
+    puzzleIndex++;
+    updateProgress();
+    setTimeout(nextPuzzleOrStage, 700);
+  }
+}
+
+function nextPuzzleOrStage(){
+  currentPuzzleInStage++;
+  if(currentPuzzleInStage >= BLANKS_PER_PUZZLE.length){
+    currentPuzzleInStage = 0;
+    currentStageIdx++;
+  }
+  if(currentStageIdx >= STAGES.length){
+    endGame();
+    return;
+  }
+  currentPuzzle = genPuzzle(currentStageIdx, BLANKS_PER_PUZZLE[currentPuzzleInStage]);
+  renderPuzzle();
+}
+
+/* ============ flow ============ */
+document.getElementById('startBtn').onclick = ()=>{
+  ensureAudio();
+  const val = document.getElementById('nameInput').value.trim();
+  playerName = val || 'قهرمان';
+  document.getElementById('greetText').textContent = '🌟 سلام «'+playerName+'»';
+  showScreen('greetScreen');
+};
+
+document.getElementById('greetBtn').onclick = ()=>{
+  showScreen('gameScreen');
+  document.getElementById('hud').style.display = 'flex';
+  document.getElementById('progressWrap').style.display = 'block';
+  score = 0; mistakes = 0; puzzleIndex = 0;
+  currentStageIdx = 0; currentPuzzleInStage = 0;
+  startTime = Date.now();
+  timerInterval = setInterval(updateTimer, 1000);
+  updateHud(); updateProgress();
+  currentPuzzle = genPuzzle(currentStageIdx, BLANKS_PER_PUZZLE[currentPuzzleInStage]);
+  renderPuzzle();
+  startBgMusic();
+};
+
+function endGame(){
+  clearInterval(timerInterval);
+  stopBgMusic();
+  const elapsed = updateTimer();
+  document.getElementById('hud').style.display = 'none';
+  document.getElementById('progressWrap').style.display = 'none';
+  playWin();
+
+  document.getElementById('endTitle').textContent = '🏆 آفرین «'+playerName+'»!';
+  document.getElementById('finalScore').textContent = fa(score);
+  const m = Math.floor(elapsed/60), s = elapsed%60;
+  document.getElementById('finalTime').textContent = fa(pad(m)+':'+pad(s));
+  document.getElementById('finalMistakes').textContent = fa(mistakes);
+
+  const starCount = mistakes===0 ? 3 : mistakes<=3 ? 2 : 1;
+  document.getElementById('finalStars').textContent = '⭐'.repeat(starCount) + '☆'.repeat(3-starCount);
+
+  let rank;
+  if(mistakes===0) rank='🧙 استاد سودوکو';
+  else if(score>=70) rank='💎 الماس';
+  else if(score>=50) rank='🥇 طلا';
+  else if(score>=30) rank='🥈 نقره';
+  else rank='🥉 برنز';
+  document.getElementById('rankBadge').textContent = rank;
+
+  const best = parseInt(localStorage.getItem('sudokuWorldBestScore')||'0',10);
+  if(score > best){ localStorage.setItem('sudokuWorldBestScore', score); }
+
+  showScreen('endScreen');
+}
+
+document.getElementById('restartBtn').onclick = ()=>{
+  showScreen('startScreen');
+  const best = parseInt(localStorage.getItem('sudokuWorldBestScore')||'0',10);
+  if(best>0){
+    document.getElementById('bestScoreLine').style.display='block';
+    document.getElementById('bestScoreLine').textContent = '🏅 بهترین رکورد قبلی: '+fa(best)+' امتیاز';
+  }
+};
+
+document.getElementById('printBtn').onclick = ()=> window.print();
+
+/* show best score on load */
+window.addEventListener('load', ()=>{
+  const best = parseInt(localStorage.getItem('sudokuWorldBestScore')||'0',10);
+  if(best>0){
+    document.getElementById('bestScoreLine').style.display='block';
+    document.getElementById('bestScoreLine').textContent = '🏅 بهترین رکورد قبلی: '+fa(best)+' امتیاز';
+  }
+});
+</script>
+  </body>
+</html>
